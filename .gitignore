@@ -44,3 +44,6 @@ server/.wrangler/
 Thumbs.db
 .idea/
 .vscode/
+
+# Closed-test reports from the testing service (not ours to publish)
+android/_TestersCommunity_report/
