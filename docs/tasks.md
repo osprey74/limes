@@ -21,7 +21,6 @@
 「Limes」という名前のアプリがストアに多く、検索で見つけにくいため。値は `docs/app-store-listing.md` と `docs/play-store-listing.md` の 1。ホーム画面の表示名は両方とも「Limes」のまま。
 
 - iOS：次のバージョンを審査に出すとき、App Store Connect で名前を「Limes - 最高速度メーター」、サブタイトルを「規制速度・法定速度をGPS速度と並べて」に変える（名前は新しいバージョンの提出時にしか変えられない）
-- Android：Play Console の「ストアの掲載情報」でアプリ名を「Limes - 最高速度メーター」に変える（2026-11-18 に「Limes」で入れてある）
 
 ## Android：Google Play への登録（2026-11-18 着手）
 
