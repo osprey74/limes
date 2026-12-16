@@ -2,6 +2,24 @@
 
 これから対応すること。済んだものは消し、経緯を残したいものは該当の文書（`ios/README.md` など）へ移す。
 
+## 配信サーバーの移転（2026-12-16 記録）
+
+アプリが読むデータとサイト（`https://limes.osprey74.com/`）を置くサーバーを、お名前.com のレンタルサーバーから XServer へ移す。時期と手順は未定。いまの構成は `docs/data-hosting.md`。
+
+### 移転の前（いまのサーバーに接続できるようになったら）
+
+- `data-release` を `mirror_only` で手動実行し、R2 の内容をサーバーへ写す
+- `https://limes.osprey74.com/data/manifest.json` が R2 のものと一致することを確かめ、Issue #4 を閉じる
+
+### 移転
+
+- 配信URLは `https://limes.osprey74.com/data/` のまま変えない（変えなければアプリの再リリースは要らない）
+- XServer に `limes.osprey74.com` を作り、SSL を設定し、Limes 専用の FTP アカウントを作る。`osprey74.com` のネームサーバーと DNS をどうするかを先に決める（お名前.com の無料 SSL が指定ネームサーバーを条件にしていたため移していない。`docs/data-hosting.md`）
+- `.github/workflows/data-release.yml` と `site.yml` の `FTP_HOST`、シークレット `MIRROR_FTP_USER`・`MIRROR_FTP_PASSWORD`、変数 `MIRROR_FTP_DIR` を新しいサーバーに合わせる。FTPS の接続先の名前は、新しいサーバーの証明書の名義に合わせる
+- `publish/htaccess` が XServer でそのまま働くかを確かめる（`Content-Type` など）
+- `mirror_only` と `site` を実行し、`manifest.json`・県別データ・`/privacy/` が公開されていることを確かめる。`certificate` ジョブが新しい証明書を読めることも確かめる
+- `docs/data-hosting.md`、`CLAUDE.md` の「配信URL」の項と構成表、`README.md`・`README.ja.md` の該当箇所を直す
+
 ## iOS：iPhone Duo の表示の調整（2026-11-17 記録、対応は 2026-11-18 以降）
 
 2026-11-17 に縦帯（時計・電池の表示がある帯）まで表示を広げた（`ios/Limes/UI/SideBand.swift`、コミット `db711c4`・`d2169dc`）。そのあと画面を見て出た指摘3つ（内側・縦向きの分割線の位置、外側・縦向きの分割線、外側・横向きの縦帯）は 2026-11-18 に直した（`ios/README.md` の「iPhone Duo」）。残っているのは確認と撮り直し。
