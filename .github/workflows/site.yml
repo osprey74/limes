@@ -1,18 +1,15 @@
-# Publishes site/ (the official site and the privacy policy) to
-# https://limes.osprey74.com/ whenever it changes on main, and checks that the
-# public pages are the repository's.
+# Publishes site/ (the official site and the privacy policy) and the Worker in
+# web/ to https://limes.osprey74.com/ (Cloudflare Workers) whenever they change
+# on main, and checks that the public pages are the repository's.
 #
 # site/index.html          ->  https://limes.osprey74.com/
 # site/en/index.html       ->  https://limes.osprey74.com/en/
 # site/privacy/index.html  ->  https://limes.osprey74.com/privacy/
 #
-# Files are added and replaced, never deleted, and nothing named data is
-# touched: https://limes.osprey74.com/data/ belongs to the data-release workflow.
+# https://limes.osprey74.com/data/ is answered by the Worker from the R2 bucket
+# limes-map-data, which the data-release workflow publishes to; site/data must not exist.
 #
-# Repository settings (shared with data-release):
-#   secrets MIRROR_FTP_USER, MIRROR_FTP_PASSWORD (FTP account limited to the limes.osprey74.com folder)
-#   variable MIRROR_FTP_DIR (the data folder as that account sees it; default /data).
-#     The site goes to the folder above it.
+# Repository settings: secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID
 name: site
 
 on:
@@ -20,6 +17,7 @@ on:
     branches: [main]
     paths:
       - "site/**"
+      - "web/**"
       - ".github/workflows/site.yml"
   workflow_dispatch:
 
@@ -34,44 +32,26 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     env:
-      FTP_HOST: www1135.onamae.ne.jp # the name on the server's certificate (*.onamae.ne.jp)
-      FTP_USER: ${{ secrets.MIRROR_FTP_USER }}
-      LFTP_PASSWORD: ${{ secrets.MIRROR_FTP_PASSWORD }}
-      FTP_DIR: ${{ vars.MIRROR_FTP_DIR || '/data' }}
       PUBLIC_URL: https://limes.osprey74.com/
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - name: Upload
+      - name: Check
         run: |
-          if [ -z "$FTP_USER" ]; then
-            echo "::error::MIRROR_FTP_USER and MIRROR_FTP_PASSWORD are not set"; exit 1
-          fi
-          case "$FTP_DIR" in
-            */data) ;;
-            *) echo "::error::MIRROR_FTP_DIR must end in /data (the site goes to the folder above it)"; exit 1 ;;
-          esac
           if [ -e site/data ]; then
-            echo "::error::site/data would collide with the published data"; exit 1
+            echo "::error::site/data would hide the published data"; exit 1
           fi
-          root="${FTP_DIR%/data}"
-          sudo apt-get update -qq && sudo apt-get install -y -qq lftp
-          # Every file is sent again: an edit can leave the size as it was.
-          lftp -c "
-            set cmd:fail-exit yes
-            set ftp:ssl-force yes
-            set ftp:ssl-protect-data yes
-            set ssl:verify-certificate yes
-            set ssl:check-hostname yes
-            set net:max-retries 3
-            set net:timeout 30
-            open --user '$FTP_USER' --env-password ftp://$FTP_HOST
-            cd '${root:-/}'
-            mirror -R --transfer-all --no-perms --exclude '^data/' --exclude-glob '.*' site/ ./
-          "
 
-      # The server's nginx cache can keep serving the previous page for a
-      # minute or so after an upload (docs/data-hosting.md), hence the waiting.
+      - name: Deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: web
+          command: deploy
+
+      # The edge can serve the previous page for a few seconds after a deploy,
+      # hence the waiting.
       - name: Check the public copy
         run: |
           agent="limes-pipeline (+https://github.com/osprey74/limes)"

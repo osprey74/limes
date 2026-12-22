@@ -11,7 +11,7 @@
 | 位置情報（道路の特定と速度の表示） | 出ない。端末内で処理する。使用中のみ取得し、履歴は保存しない | `ios/Limes/Drive/DriveModel.swift`（`requestWhenInUseAuthorization`）、`android/app/src/main/AndroidManifest.xml`（バックグラウンドの位置情報の権限なし） |
 | 位置情報（いまいる都道府県を調べる） | 出る。自動追加が有効（既定）のとき、3 km 移動するごとか10分ごとに、OS の逆ジオコーディング（iOS は `CLGeocoder` で Apple、Android は `Geocoder` で Google）へ現在地を送る。開発者のサーバーには届かない | `ios/Limes/Drive/DriveModel.swift`・`android/…/drive/DriveModel.kt` の `maybeAddCurrentPrefecture` |
 | 端末を区別する値（ID の SHA-256） | 出る。最初のデータダウンロードのときに一度、OS の種類とともに `server/` へ送り、最初に届いた日時と合わせて保存する | `ios/Limes/Access/TrialClient.swift`、`android/…/access/TrialClient.kt`、`server/schema.sql` |
-| 取得する都道府県 | 出る。データ配信（お名前.com のレンタルサーバー `limes.osprey74.com`）への要求として。自動追加が有効なら、いまいる県も要求する（iOS 版も 2026-11-16 にこの配信 URL へ切り替え済み） | `android/…/data/DataServer.kt`、`ios/Limes/Data/DataServer.swift`、`DriveModel.swift` |
+| 取得する都道府県 | 出る。データ配信（`limes.osprey74.com`。Cloudflare Workers）への要求として。自動追加が有効なら、いまいる県も要求する（iOS 版も 2026-11-16 にこの配信 URL へ切り替え済み） | `android/…/data/DataServer.kt`、`ios/Limes/Data/DataServer.swift`、`DriveModel.swift` |
 | 購入の情報 | 開発者には届かない。登録の有無を端末上でストアに確認するだけ | `ios/Limes/Access/Billing.swift` |
 | 広告・解析・トラッキング | なし。該当する SDK を入れていない | `android/app/build.gradle.kts` の依存、iOS は外部ライブラリなし |
 
@@ -19,7 +19,7 @@
 
 - 本文：`site/privacy/index.html`（日本語と英語を1ページに）
 - 公開先：`https://limes.osprey74.com/privacy/`（2026-11-16 公開。`site/` を変えたコミットが `main` に入ると `.github/workflows/site.yml` が置き直す。`docs/data-hosting.md`）。App Store Connect と Google Play Console への URL の登録はこれから
-- データの取得先は、お名前.com のレンタルサーバー（運営：GMOインターネット株式会社）として書いてある（2026-11-16、Android 版の配信 URL の切り替えに合わせて、上の表・下の 3・ポリシー本文を書き換えた）。申告の内容は変えていない（2026-11-15決定。`docs/data-hosting.md` の 6）。iOS 版の配信 URL も 2026-11-16 に切り替えた
+- データの取得先は Cloudflare（Cloudflare, Inc.）として書いてある。2026-11-16 にお名前.com のレンタルサーバー（GMOインターネット株式会社）として書き、2026-12-22 に配信元を Cloudflare Workers へ移したのに合わせて書き換えた（上の表・下の 3・ポリシー本文）。どちらも事実に合わせるだけの修正で、申告の内容は変えていない（2026-11-15決定。`docs/data-hosting.md`）
 - アプリ内のリンク（iOS 版）：有料プラン画面と設定画面の「情報」に、プライバシーポリシーと利用規約（Apple の標準 EULA）へのリンクがある（2026-11-17。`ios/Limes/Config.swift`）。App Store に入れる文面と登録の手順は `app-store-listing.md`
 - アプリ内のリンク（Android 版）：設定画面の「情報」と有料プラン画面に、プライバシーポリシーへのリンクがある（2026-11-18。`android/app/build.gradle.kts` の `PRIVACY_URL`）。Google Play に入れる文面と登録の手順は `play-store-listing.md`
 - 問い合わせ先：GitHub Issues（<https://github.com/osprey74/limes/issues>）
@@ -39,7 +39,7 @@
   - 収集の定義："Collect" refers to transmitting data off the device in a way that allows you and/or your third-party partners to access it for a period longer than what is necessary to service the transmitted request in real time.
   - 端末内の処理："Data that is processed only on device is not "collected" and does not need to be disclosed in your answers. If you derive anything from that data and send it off device, the resulting data should be considered separately."（道路の特定と速度の表示がこれに当たる）
   - Apple のフレームワーク："If you collect data about your app from Apple frameworks or services, you should indicate what data you collect and how you use it. You are not responsible for disclosing data collected by Apple."（`CLGeocoder` へ送る現在地がこれに当たる。開発者も、開発者がコードを組み込んだ外部の事業者も受け取らない）
-  - 位置から導いた「いまいる都道府県」は、データの要求として配信サーバー（お名前.com のレンタルサーバー）へ送られる。開発者がこの要求の記録を読める形で残していなければ収集に当たらない。県名入りのファイル名の取得要求は、申告を変えるほどの情報ではないと判断し、サーバーのアクセス記録の有無は調べていない（2026-11-15決定。`docs/data-hosting.md` の 6）
+  - 位置から導いた「いまいる都道府県」は、データの要求として配信サーバー（Cloudflare Workers）へ送られる。開発者がこの要求の記録を読める形で残していなければ収集に当たらない。県名入りのファイル名の取得要求は、申告を変えるほどの情報ではないと判断し、サーバーのアクセス記録の有無は調べていない（2026-11-15決定。`docs/data-hosting.md` の 6）
 - 購入履歴も入れない（開発者は受け取らない）
 - 送っているのはアプリが作った ID のハッシュだが、入れ直しても同じ値で端末を区別するので、デバイス ID として申告する（控えめな側の判断。Apple に確かめたものではない）
 - プライバシーマニフェスト：`ios/Limes/PrivacyInfo.xcprivacy`。収集データ（デバイス ID、アプリの機能、関連付けなし、トラッキングなし）と、理由の申告が要る API（UserDefaults：CA92.1、ファイルのタイムスタンプ：C617.1。後者は Rust コアが `stat` 系を呼ぶため）

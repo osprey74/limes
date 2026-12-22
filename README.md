@@ -20,6 +20,7 @@ Estimates always come with a confidence level. Actual road signs and markings ta
 | `data-pipeline/` | Python pipeline: JARTIC / OSM / GSI data ingestion |
 | `server/` | Free-trial ledger and a daily watch on the data release (Cloudflare Workers + D1) |
 | `site/` | Pages published at <https://limes.osprey74.com/> (official site in Japanese and English, privacy policy) |
+| `web/` | Cloudflare Worker for <https://limes.osprey74.com/>: serves `site/` and the data the apps read (`/data/`, from R2) |
 | `docs/` | Design notes and data validation reports |
 
 ## Data sources

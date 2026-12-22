@@ -1,0 +1,4 @@
+# Files of the old server (Apache, FTP) are not served
+.htaccess
+.DS_Store
+.ftp-deploy-sync-state.json

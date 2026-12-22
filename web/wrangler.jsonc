@@ -1,0 +1,12 @@
+// https://limes.osprey74.com/ : the official site (site/) and the data the apps read (/data/).
+// src/index.js answers /data/manifest.json and /data/<name>.sqlite.zst from the R2 bucket
+// limes-map-data (the bucket data-release publishes to); every other path is a static asset.
+// Deployed by .github/workflows/site.yml.
+{
+  "name": "limes-site",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-21",
+  "assets": { "directory": "../site", "binding": "ASSETS" },
+  "r2_buckets": [{ "binding": "DATA", "bucket_name": "limes-map-data" }],
+  "routes": [{ "pattern": "limes.osprey74.com", "custom_domain": true }]
+}

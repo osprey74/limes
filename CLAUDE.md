@@ -10,6 +10,7 @@ Limes（リメス）：走行中の道路の最高速度（規制速度または
 | `ios/` | Swift / SwiftUI、StoreKit 2 | 走行・設定・ダウンロード・有料プラン画面、データ更新（起動時・前面に戻ったとき・バックグラウンドの処理タスク）、無料期間と期間終了時の制限、課金（StoreKit 2：`com.osprey74.limes.premium.monthly`・`.yearly`。Xcode の StoreKit テスト用に `ios/Limes.storekit`）、アイコン・起動画面まで。Android版の動作は `docs/ios-handoff.md` にまとめてある。Android版で直す項目は `docs/android-handoff.md` |
 | `android/` | Kotlin / Jetpack Compose、Play Billing | 走行・設定・ダウンロード画面、データ更新、アイコン・起動画面、無料期間と Play Billing（定期購入 `premium`：`monthly`・`yearly`）まで |
 | `server/` | Cloudflare Workers＋D1。無料期間の開始日の記録（`POST /v1/trial`）と、データ更新の定期実行の見張り（1日1回、止まっていたら Issue を立てる） | limes-trial.osprey74.workers.dev にデプロイ済み |
+| `web/` | Cloudflare Worker。`https://limes.osprey74.com/` で `site/` のページと、アプリが読むデータ（`/data/`、R2 の `limes-map-data` から）を返す。`.github/workflows/site.yml` がデプロイする | 2026-12-22 からリポジトリで管理 |
 | `data-pipeline/` | Python（uv）。JARTIC取得・集計、のちにOSM・国土地理院データ結合 | Phase 0 |
 | `docs/phase0/` | データ検証レポートと所見 | — |
 
@@ -34,8 +35,8 @@ Limes（リメス）：走行中の道路の最高速度（規制速度または
 - 無料体験（2週間）が終わったら、最高速度の判定・データのダウンロードと保持を止め、GPSの「現在の速度」だけを表示する。保持データはサブスクリプションが本当に終わってから（Google Playの猶予期間・アカウント保留の間は消さない）自動削除し、削除したことを画面で一度知らせる。起動後の時間制限（例：10分で課金画面へ切り替え）は、走行中に画面操作を促すため採らない（2026-11-11決定）
 - 無料期間はストアの無料体験ではなく、アプリ側で最初のデータダウンロードから14日間。開始日は `server/`（Workers＋D1）に、再インストールでも変わらないID（Android `ANDROID_ID`、iOS キーチェーンのID）のSHA-256で記録し、再インストールしても延びないようにする。件数はCloudflareの管理画面（D1コンソール）で見る（2026-11-11決定）
 - 優待：アプリ独自のクーポンで有料機能を解放することはApp Store審査ガイドライン3.1.1で禁止。使うならApple Offer Codes／Google Playプロモーションコード（期間限定の割引・無料）。特定の人への無料提供は見送り（2026-11-09決定）
-- データは毎日 `opendata.json` で更新を検知し、自動ビルド → 検証ゲート → R2に保存 → お名前.comのサーバーへコピー（`mirror`）→ アプリ起動時に差分取得
-- 配信URL（2026-11-15決定。2026-11-12の `osprey74.app` を取る方針と、2026-11-13の osprey74.com をCloudflareに移す案は、どちらも取りやめ）：アプリが読むデータは `https://limes.osprey74.com/data/`（お名前.comのレンタルサーバー）から配る。R2は自動処理の保存場所として残し、アプリからは接続しない。無料期間の記録は `limes-trial.osprey74.workers.dev` のまま。osprey74.com のネームサーバーは移さない（お名前.comの無料SSLが指定ネームサーバーを条件にしているため）。アプリは配信URLを設定値で持つ。Android版・iOS版とも2026-11-16に切り替え済み。理由・確かめたこと・残っている作業は `docs/data-hosting.md`
+- データは毎日 `opendata.json` で更新を検知し、自動ビルド → 検証ゲート → R2に保存 → アプリ起動時に差分取得（R2 の内容を `web/` の Worker がそのまま配る）
+- 配信URL：アプリが読むデータは `https://limes.osprey74.com/data/`。URL は2026-11-15に決め、Android版・iOS版とも2026-11-16に切り替え済み（アプリは配信URLを設定値で持つ）。配信元は、2026-12 に osprey74.com をお名前.comから Cloudflare へ移したのに合わせて、お名前.comのレンタルサーバーから Cloudflare Workers（`web/`）に変えた。Worker が R2（`limes-map-data`）から返すので、写す処理（`mirror`）はなくした（2026-12-22）。URL は変わっていないので、アプリの再リリースは要らない。無料期間の記録は `limes-trial.osprey74.workers.dev` のまま。理由・確かめたこと・残っている作業は `docs/data-hosting.md`
 - 速度マップを搭載しないため、速度線タイル（PMTiles）は作らない。2026-11-09に一度作ったが同日に取り止め（コードはgit履歴 db24e79 にある）
 
 ## データの注意点（Phase 0で判明）

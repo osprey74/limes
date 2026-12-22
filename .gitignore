@@ -38,6 +38,7 @@ android/app/release/
 # Cloudflare Worker
 server/node_modules/
 server/.wrangler/
+web/.wrangler/
 
 # OS / editor
 .DS_Store
