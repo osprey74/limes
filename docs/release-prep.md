@@ -18,7 +18,7 @@
 ## 2. プライバシーポリシー
 
 - 本文：`site/privacy/index.html`（日本語と英語を1ページに）
-- 公開先：`https://limes.osprey74.com/privacy/`（2026-11-16 公開。`site/` を変えたコミットが `main` に入ると `.github/workflows/site.yml` が置き直す。`docs/data-hosting.md`）。App Store Connect と Google Play Console への URL の登録はこれから
+- 公開先：`https://limes.osprey74.com/privacy/`（2026-11-16 公開。`site/` を変えたコミットが `main` に入ると `.github/workflows/site.yml` が置き直す。`docs/data-hosting.md`）。App Store Connect と Google Play Console にも URL を登録済み（2026-11-18）
 - データの取得先は Cloudflare（Cloudflare, Inc.）として書いてある。2026-11-16 にお名前.com のレンタルサーバー（GMOインターネット株式会社）として書き、2026-12-22 に配信元を Cloudflare Workers へ移したのに合わせて書き換えた（上の表・下の 3・ポリシー本文）。どちらも事実に合わせるだけの修正で、申告の内容は変えていない（2026-11-15決定。`docs/data-hosting.md`）
 - アプリ内のリンク（iOS 版）：有料プラン画面と設定画面の「情報」に、プライバシーポリシーと利用規約（Apple の標準 EULA）へのリンクがある（2026-11-17。`ios/Limes/Config.swift`）。App Store に入れる文面と登録の手順は `app-store-listing.md`
 - アプリ内のリンク（Android 版）：設定画面の「情報」と有料プラン画面に、プライバシーポリシーへのリンクがある（2026-11-18。`android/app/build.gradle.kts` の `PRIVACY_URL`）。Google Play に入れる文面と登録の手順は `play-store-listing.md`
